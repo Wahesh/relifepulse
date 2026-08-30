@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'people_impacted'   => 0,
             'by_category'       => [],
             'by_urgency'        => [],
-            'mapbox_token'      => defined('MAPBOX_ACCESS_TOKEN') ? MAPBOX_ACCESS_TOKEN : (getenv('MAPBOX_ACCESS_TOKEN') ?: '')
+            'mapbox_token'      => defined('MapBoxKey') ? MapBoxKey : (defined('MAPBOX_ACCESS_TOKEN') ? MAPBOX_ACCESS_TOKEN : (defined('MAPBOX_TOKEN') ? MAPBOX_TOKEN : (getenv('MAPBOX_ACCESS_TOKEN') ?: (getenv('MapBoxKey') ?: ''))))
         ];
 
         // Overall counts

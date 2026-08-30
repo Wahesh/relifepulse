@@ -4,7 +4,7 @@
  */
 
 const MapEngine = {
-  // Mapbox Access Token (Can be configured in localStorage or UI settings)
+  // Mapbox Access Token (Dynamically loaded from server config, localStorage, or UI)
   MAPBOX_TOKEN: localStorage.getItem('reliefpulse_mapbox_token') || '',
 
   // Active Mapbox Style: 'satellite-streets-v12', 'dark-v11', 'streets-v12'
