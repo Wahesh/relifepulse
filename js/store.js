@@ -247,8 +247,8 @@ const Store = {
       cover_image: payload.cover_image || '',
       location_address: payload.location_address,
       location_precision: payload.location_precision || 'TENTATIVE_500',
-      latitude: payload.latitude || 27.7172,
-      longitude: payload.longitude || 85.3240,
+      latitude: payload.latitude || 27.9150,
+      longitude: payload.longitude || 85.1636,
       contact_name: payload.contact_name,
       contact_phone: payload.contact_phone,
       dispatch_status: 'NONE',
@@ -270,6 +270,71 @@ const Store = {
     this.calculateLocalStats();
     this.notify();
     return { success: true, data: { id: newId } };
+  },
+
+  async updateNeedFull(needId, needData) {
+    if (this.isOnlineBackend) {
+      const res = await fetch('api/admin.php', {
+        method: 'POST',
+        headers: this.getAdminHeaders(),
+        body: JSON.stringify({
+          action: 'edit_need',
+          need_id: parseInt(needId),
+          ...needData
+        })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message || 'Failed to update need');
+      await this.refresh();
+      return data;
+    }
+
+    // Local Storage fallback mode
+    const need = this.needs.find(n => n.id === parseInt(needId));
+    if (need) {
+      Object.assign(need, {
+        title: needData.title || need.title,
+        category: needData.category || need.category,
+        urgency: needData.urgency || need.urgency,
+        status: needData.status || need.status,
+        verification: needData.verification || need.verification,
+        description: needData.description !== undefined ? needData.description : need.description,
+        people_count: parseInt(needData.people_count) || need.people_count,
+        vulnerable_groups: needData.vulnerable_groups !== undefined ? needData.vulnerable_groups : need.vulnerable_groups,
+        location_address: needData.location_address || need.location_address,
+        location_precision: needData.location_precision || need.location_precision,
+        latitude: needData.latitude !== undefined ? needData.latitude : need.latitude,
+        longitude: needData.longitude !== undefined ? needData.longitude : need.longitude,
+        contact_name: needData.contact_name !== undefined ? needData.contact_name : need.contact_name,
+        contact_phone: needData.contact_phone !== undefined ? needData.contact_phone : need.contact_phone,
+        cover_image: needData.cover_image !== undefined ? needData.cover_image : need.cover_image,
+        assigned_team: needData.assigned_team !== undefined ? needData.assigned_team : need.assigned_team,
+        dispatch_vehicle: needData.dispatch_vehicle !== undefined ? needData.dispatch_vehicle : need.dispatch_vehicle,
+        dispatch_driver_contact: needData.dispatch_driver_contact !== undefined ? needData.dispatch_driver_contact : need.dispatch_driver_contact,
+        dispatch_notes: needData.dispatch_notes !== undefined ? needData.dispatch_notes : need.dispatch_notes,
+      });
+
+      if (Array.isArray(needData.items)) {
+        need.items = needData.items;
+      }
+
+      need.followups = need.followups || [];
+      need.followups.unshift({
+        id: Date.now(),
+        status_recorded: need.status,
+        assigned_team: need.assigned_team,
+        action_note: 'Need details and GIS map location updated by Administrator.',
+        updated_by: 'Relief Administrator',
+        created_at: new Date().toISOString()
+      });
+
+      this.saveLocalStorage();
+      this.calculateLocalStats();
+      this.notify();
+      return { success: true, data: { need_id: need.id } };
+    }
+
+    throw new Error('Need not found');
   },
 
   async scheduleDispatch(needId, dispatchData) {
@@ -579,10 +644,10 @@ const Store = {
         people_count: 65,
         vulnerable_groups: "14 elderly, 9 infants under 3 years",
         cover_image: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80",
-        location_address: "Bhadrakali Higher Secondary School, Ward 4 (River bank)",
+        location_address: "Bhadrakali Higher Secondary School, Bidur Ward 4, Nuwakot",
         location_precision: "TENTATIVE_500",
-        latitude: 27.7125,
-        longitude: 85.3180,
+        latitude: 27.9125,
+        longitude: 85.1650,
         contact_name: "Ramesh Thapa (Camp Coordinator)",
         contact_phone: "+977 9841234567",
         assigned_team: "SolarAid Nepal Unit 2",
@@ -621,10 +686,10 @@ const Store = {
         people_count: 18,
         vulnerable_groups: "4 injured, 1 pregnant mother",
         cover_image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80",
-        location_address: "Near Pulchowk Bridge East Embankment (Tentative 500m sector)",
+        location_address: "Trishuli Riverside Settlement, Bidur Ward 1, Nuwakot",
         location_precision: "TENTATIVE_500",
-        latitude: 27.6780,
-        longitude: 85.3160,
+        latitude: 27.9220,
+        longitude: 85.1580,
         contact_name: "Sita Sharma",
         contact_phone: "+977 9801987654",
         assigned_team: "Red Cross Swift Water Rescue #1",
@@ -633,7 +698,7 @@ const Store = {
         estimated_arrival_at: "2026-08-30T10:00:00Z",
         dispatch_vehicle: "Rescue Trailer & Outboard Motor Boat #3",
         dispatch_driver_contact: "Capt. Bikram (VHF Channel 16)",
-        dispatch_notes: "Dispatched from central depot. Approaching via East ring road.",
+        dispatch_notes: "Dispatched from central depot. Approaching via Trishuli highway.",
         created_at: "2026-08-30T07:45:00Z",
         items: [
           { id: 4, item_name: "Inflatable Rescue Boat with Outboard Engine", quantity: "1", unit: "boat", details: "Capacity 8-10 passengers" },
@@ -645,7 +710,7 @@ const Store = {
         ],
         comments: [],
         followups: [
-          { id: 2, status_recorded: "IN_PROGRESS", assigned_team: "Red Cross Swift Water Rescue #1", action_note: "DISPATCHED EN ROUTE via East ring road. ETA 10:00 AM.", updated_by: "Rescue Command", created_at: "2026-08-30T09:10:00Z" }
+          { id: 2, status_recorded: "IN_PROGRESS", assigned_team: "Red Cross Swift Water Rescue #1", action_note: "DISPATCHED EN ROUTE via Trishuli highway. ETA 10:00 AM.", updated_by: "Rescue Command", created_at: "2026-08-30T09:10:00Z" }
         ]
       },
       {
@@ -660,10 +725,10 @@ const Store = {
         people_count: 6,
         vulnerable_groups: "6 chronic diabetic patients",
         cover_image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80",
-        location_address: "Sub-Health Post, Balkhu Sector 3",
+        location_address: "Battar Health Post, Bidur Ward 3, Nuwakot",
         location_precision: "EXACT",
-        latitude: 27.6850,
-        longitude: 85.2980,
+        latitude: 27.9050,
+        longitude: 85.1710,
         contact_name: "Dr. K. Adhikari",
         contact_phone: "+977 9812345678",
         dispatch_status: "NONE",

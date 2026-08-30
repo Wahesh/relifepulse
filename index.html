@@ -674,6 +674,239 @@
     </div>
   </div>
 
+  <!-- 2.5 ADMIN EDIT NEED & GIS MAP MODAL -->
+  <div id="editNeedModal" class="modal-overlay hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;"><i data-lucide="edit-3"></i></div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h2 class="modal-title">Admin: Edit Assessment & Map Location</h2>
+              <span id="editModalRefCode" class="ref-code" style="font-size: 0.85rem; font-weight: 700; color: #38bdf8;"></span>
+            </div>
+            <p class="modal-subtitle">Modify tile content, resource quantities, triage priority, status, and precise GIS spatial coordinates.</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="btnCloseEditModal"><i data-lucide="x"></i></button>
+      </div>
+
+      <form id="editNeedForm" class="modal-form">
+        <input type="hidden" id="editFormNeedId" value="" />
+        
+        <div class="form-layout-columns">
+          <!-- Left Column: Core Assessment & Logistics Data -->
+          <div class="form-column">
+            <!-- Sector & Urgency Row -->
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="editFormCategory"><i data-lucide="layers"></i> Sector Category</label>
+                <select id="editFormCategory" class="form-control">
+                  <option value="lights">Power & Emergency Lighting</option>
+                  <option value="food">Food Rations & Potable Water</option>
+                  <option value="rescue">Search & Rescue / Medical Aid</option>
+                  <option value="shelter">Emergency Shelter & Bedding</option>
+                  <option value="items">Specialized Supplies (Cold-chain, Infant)</option>
+                  <option value="sanitation">Sanitation & Public Health</option>
+                  <option value="other">General Emergency Logistics</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="editFormUrgency"><i data-lucide="alert-triangle"></i> Triage Priority</label>
+                <select id="editFormUrgency" class="form-control">
+                  <option value="CRITICAL">Priority 1 - Critical (Life Safety)</option>
+                  <option value="HIGH">Priority 2 - High Urgency (Within 24h)</option>
+                  <option value="MEDIUM">Priority 3 - Medium (Within 48-72h)</option>
+                  <option value="LOW">Priority 4 - Standard Supply Allocation</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Status & Verification Row -->
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="editFormStatus"><i data-lucide="refresh-cw"></i> Operational Status</label>
+                <select id="editFormStatus" class="form-control">
+                  <option value="OPEN">Open (Awaiting Assignment)</option>
+                  <option value="SCHEDULED">Scheduled for Dispatch</option>
+                  <option value="IN_PROGRESS">In Progress / Dispatched En Route</option>
+                  <option value="PARTIALLY_FULFILLED">Partially Delivered</option>
+                  <option value="FULFILLED">Delivered & Resolved</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="editFormVerification"><i data-lucide="shield-check"></i> Verification Status</label>
+                <select id="editFormVerification" class="form-control">
+                  <option value="UNVERIFIED">Unverified (Pending Triage)</option>
+                  <option value="COMMUNITY_VERIFIED">Community Verified</option>
+                  <option value="OFFICIAL_VERIFIED">Official Taskforce Verified</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Title / Headline -->
+            <div class="form-group">
+              <label for="editFormTitle"><i data-lucide="heading"></i> Assessment Headline / Brief <span class="required">*</span></label>
+              <input type="text" id="editFormTitle" class="form-control" placeholder="Assessment headline..." required />
+            </div>
+
+            <!-- Situation Image Upload / URL -->
+            <div class="form-group">
+              <label><i data-lucide="camera"></i> Situation Photo / Documentation</label>
+              <div class="photo-upload-input-wrap">
+                <input type="text" id="editFormCoverImageUrl" class="form-control" placeholder="Paste Image URL or upload photo file..." />
+                <label for="editFormCoverFileInput" class="btn-sm-outline upload-photo-btn" title="Choose file from device">
+                  <i data-lucide="upload-cloud"></i> Upload
+                </label>
+                <input type="file" id="editFormCoverFileInput" accept="image/*" style="display: none;" />
+              </div>
+              <div id="editFormImagePreviewBox" class="image-preview-container hidden">
+                <img id="editFormImagePreview" src="" alt="Image Preview" />
+                <button type="button" id="btnRemoveEditFormImage" class="btn-remove-preview" title="Remove Image"><i data-lucide="x"></i></button>
+              </div>
+            </div>
+
+            <!-- Itemized Resource Manifest Repeater -->
+            <div class="form-group">
+              <div class="field-header-flex">
+                <label><i data-lucide="list-plus"></i> Itemized Resource Manifest</label>
+                <button type="button" id="btnEditAddItemRow" class="btn-sm-ghost"><i data-lucide="plus"></i> Add Item Line</button>
+              </div>
+              <div id="editItemsRepeaterContainer" class="items-repeater-list"></div>
+            </div>
+
+            <!-- Situation Description -->
+            <div class="form-group">
+              <label for="editFormDescription"><i data-lucide="align-left"></i> Field Assessment Description</label>
+              <textarea id="editFormDescription" class="form-control" rows="3" placeholder="Full situation context, requirements, terrain accessibility..."></textarea>
+            </div>
+
+            <!-- Demographics -->
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="editFormPeopleCount"><i data-lucide="users"></i> Affected Population</label>
+                <input type="number" id="editFormPeopleCount" class="form-control" min="1" placeholder="e.g. 5" />
+              </div>
+              <div class="form-group">
+                <label for="editFormVulnerable"><i data-lucide="shield-alert"></i> Vulnerable Demographics</label>
+                <input type="text" id="editFormVulnerable" class="form-control" placeholder="e.g. 12 infants, 9 elderly, 3 injured" />
+              </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="editFormContactName"><i data-lucide="user"></i> Field Contact / Caller Name</label>
+                <input type="text" id="editFormContactName" class="form-control" placeholder="Caller name" />
+              </div>
+              <div class="form-group">
+                <label for="editFormContactPhone"><i data-lucide="phone"></i> Phone / Radio Contact</label>
+                <input type="text" id="editFormContactPhone" class="form-control" placeholder="Phone number" />
+              </div>
+            </div>
+
+            <!-- Dispatch & Logistics Info -->
+            <div class="form-group" style="background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 8px; padding: 12px; margin-top: 8px;">
+              <label style="color: #38bdf8; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                <i data-lucide="truck"></i> Dispatch Logistics & Transport Assignment
+              </label>
+              
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="editFormAssignedTeam">Assigned Taskforce / NGO:</label>
+                  <input type="text" id="editFormAssignedTeam" class="form-control-sm" placeholder="e.g. Red Cross Swift Rescue #1" />
+                </div>
+                <div class="form-group">
+                  <label for="editFormDispatchStatus">Dispatch Stage:</label>
+                  <select id="editFormDispatchStatus" class="form-control-sm">
+                    <option value="NONE">None (Not Dispatched)</option>
+                    <option value="SCHEDULED">Scheduled</option>
+                    <option value="DISPATCHED_EN_ROUTE">Dispatched & En Route</option>
+                    <option value="DELIVERED">Delivered</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="editFormDispatchVehicle">Vehicle / Craft:</label>
+                  <input type="text" id="editFormDispatchVehicle" class="form-control-sm" placeholder="e.g. 4WD Truck Ba 3 Kha 4412" />
+                </div>
+                <div class="form-group">
+                  <label for="editFormDriverContact">Driver / VHF Radio:</label>
+                  <input type="text" id="editFormDriverContact" class="form-control-sm" placeholder="e.g. Surendra (+977 9841...)" />
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="editFormDispatchNotes">Dispatch Route & Logistics Notes:</label>
+                <textarea id="editFormDispatchNotes" class="form-control-sm" rows="2" placeholder="e.g. Approaching via Trishuli highway. ETA 15:30."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: GIS Coordinates & Map Pinning -->
+          <div class="form-column location-column">
+            <div class="location-box-header">
+              <div class="section-title"><i data-lucide="map-pin"></i> GIS Location & Draggable Map Pin</div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" id="btnEditGeolocateMe" class="btn-sm-outline" title="Acquire GPS coordinates from device">
+                  <i data-lucide="navigation"></i> GPS Locate
+                </button>
+                <button type="button" id="btnEditClearMapPin" class="btn-sm-ghost" title="Clear pinned GPS location">
+                  <i data-lucide="map-pin-off"></i> Clear Pin
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="editFormLocationAddress"><i data-lucide="compass"></i> Location / Landmark / Address Text</label>
+              <input type="text" id="editFormLocationAddress" class="form-control" placeholder="e.g. Bidur Ward 4 near Trishuli Bridge..." />
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="editFormLocationPrecision"><i data-lucide="target"></i> Spatial Accuracy</label>
+                <select id="editFormLocationPrecision" class="form-control">
+                  <option value="TENTATIVE_500">Tentative Perimeter (±500m radius)</option>
+                  <option value="TENTATIVE_2000">Broad Sector Perimeter (±2km radius)</option>
+                  <option value="EXACT">Verified Exact Coordinate</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="editFormCoordsDisplay"><i data-lucide="globe"></i> Map Coordinates</label>
+                <input type="text" id="editFormCoordsDisplay" class="form-control" placeholder="Unpinned" readonly />
+                <input type="hidden" id="editFormLat" value="" />
+                <input type="hidden" id="editFormLng" value="" />
+              </div>
+            </div>
+
+            <div class="picker-map-wrapper">
+              <div class="picker-map-instruction">
+                <i data-lucide="mouse-pointer-click"></i> Click anywhere on the map or drag the pin to update coordinates:
+              </div>
+              <div id="editPickerMap" class="picker-map-canvas"></div>
+            </div>
+
+            <div class="tentative-tip-box">
+              <i data-lucide="info"></i>
+              <span><strong>Admin Tip:</strong> Default center is set to <strong>Bidur Municipality</strong>. You can drag the pin anywhere to reposition the emergency marker.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="btnCancelEditNeed">Cancel</button>
+          <button type="submit" class="btn-primary highlight-btn" id="btnSaveEditNeed">
+            <i data-lucide="save"></i> Save Assessment & Map Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 3. HANDOVER VERIFICATION & CLOSURE DIALOG -->
   <div id="fulfillModal" class="modal-overlay hidden">
     <div class="modal-card modal-md">
@@ -764,12 +997,13 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <!-- Application Modules -->
-  <script src="js/store.js?v=2.5.0"></script>
-  <script src="js/components/toast.js?v=2.5.0"></script>
-  <script src="js/map.js?v=2.5.0"></script>
-  <script src="js/components/needForm.js?v=2.5.0"></script>
-  <script src="js/components/needDetail.js?v=2.5.0"></script>
-  <script src="js/components/dashboard.js?v=2.5.0"></script>
-  <script src="js/app.js?v=2.5.0"></script>
+  <script src="js/store.js?v=2.8.0"></script>
+  <script src="js/components/toast.js?v=2.8.0"></script>
+  <script src="js/map.js?v=2.8.0"></script>
+  <script src="js/components/needForm.js?v=2.8.0"></script>
+  <script src="js/components/editNeedModal.js?v=2.8.0"></script>
+  <script src="js/components/needDetail.js?v=2.8.0"></script>
+  <script src="js/components/dashboard.js?v=2.8.0"></script>
+  <script src="js/app.js?v=2.8.0"></script>
 </body>
 </html>

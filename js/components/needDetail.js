@@ -148,7 +148,14 @@ const NeedDetail = {
           <span class="category-tag">${this.formatCategoryName(need.category)}</span>
           <span class="ref-code">${need.reference_code || ('REQ-' + need.id)}</span>
         </div>
-        <button class="modal-close-btn" onclick="NeedDetail.close()"><i data-lucide="x"></i></button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          ${isAdmin ? `
+            <button type="button" class="btn-sm-outline" style="color: #60a5fa; border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.1); cursor: pointer;" onclick="if (window.EditNeedModal) EditNeedModal.open(${need.id});">
+              <i data-lucide="edit-3"></i> Edit Details & Map
+            </button>
+          ` : ''}
+          <button class="modal-close-btn" onclick="NeedDetail.close()"><i data-lucide="x"></i></button>
+        </div>
       </div>
       <h2 style="font-size: 1.35rem; margin-top: 0.25rem;">${this.escapeHtml(need.title)}</h2>
       <div style="font-size: 0.78rem; color: var(--text-muted);">

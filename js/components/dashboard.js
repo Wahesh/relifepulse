@@ -289,6 +289,13 @@ const Dashboard = {
     // Comments count
     const commentCount = (need.comments ? need.comments.length : (need.comments_count || 0));
 
+    const isAdmin = window.App ? window.App.isAdminMode : false;
+    const adminEditBtnHtml = isAdmin ? `
+      <button type="button" class="card-edit-btn" title="Admin: Edit Details & Map Pin" onclick="event.stopPropagation(); if (window.EditNeedModal) EditNeedModal.open(${need.id});">
+        <i data-lucide="edit-3"></i> Edit
+      </button>
+    ` : '';
+
     card.innerHTML = `
       <div class="card-top-row">
         <div class="badge-group">
@@ -297,7 +304,10 @@ const Dashboard = {
           ${dispatchPillHtml}
           <span class="category-tag">${this.formatCategoryName(need.category)}</span>
         </div>
-        <span class="ref-code">${need.reference_code || ('REQ-' + need.id)}</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          ${adminEditBtnHtml}
+          <span class="ref-code">${need.reference_code || ('REQ-' + need.id)}</span>
+        </div>
       </div>
 
       <div class="card-content-wrap">

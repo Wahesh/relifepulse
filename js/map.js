@@ -23,8 +23,8 @@ const MapEngine = {
   detailMarker: null,
   detailCircle: null,
 
-  DEFAULT_CENTER: [27.7172, 85.3240],
-  DEFAULT_ZOOM: 12,
+  DEFAULT_CENTER: [27.9150, 85.1636], // Bidur Municipality, Nuwakot, Nepal
+  DEFAULT_ZOOM: 13,
 
   getTileUrl(style = this.currentStyle) {
     const token = this.MAPBOX_TOKEN ? this.MAPBOX_TOKEN.trim() : '';
@@ -225,7 +225,7 @@ const MapEngine = {
     this.mainMap.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 15 });
   },
 
-  initPickerMap(containerId = 'pickerMap', initialCoords = null) {
+  initPickerMap(containerId = 'pickerMap', initialCoords = null, prefix = 'form') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -236,6 +236,7 @@ const MapEngine = {
       this.pickerRadiusCircle = null;
     }
 
+    this.activePickerPrefix = prefix;
     const centerCoords = initialCoords || this.DEFAULT_CENTER;
 
     this.pickerMap = L.map(containerId, {
@@ -248,13 +249,13 @@ const MapEngine = {
     this.pickerTileLayer = L.tileLayer(url, options).addTo(this.pickerMap);
 
     // If initial coordinates were explicitly supplied, pin them
-    if (initialCoords) {
-      this.setPickerCoordinates(initialCoords[0], initialCoords[1]);
+    if (initialCoords && initialCoords[0] && initialCoords[1]) {
+      this.setPickerCoordinates(initialCoords[0], initialCoords[1], prefix);
     }
 
     this.pickerMap.on('click', (e) => {
       const { lat, lng } = e.latlng;
-      this.setPickerCoordinates(lat, lng);
+      this.setPickerCoordinates(lat, lng, prefix);
     });
 
     setTimeout(() => {
@@ -262,7 +263,7 @@ const MapEngine = {
     }, 250);
   },
 
-  clearPickerPin() {
+  clearPickerPin(prefix = (this.activePickerPrefix || 'form')) {
     if (this.pickerMap) {
       if (this.pickerMarker) {
         this.pickerMap.removeLayer(this.pickerMarker);
@@ -274,9 +275,9 @@ const MapEngine = {
       }
     }
 
-    const latInput = document.getElementById('formLat');
-    const lngInput = document.getElementById('formLng');
-    const coordsDisplay = document.getElementById('formCoordsDisplay');
+    const latInput = document.getElementById(`${prefix}Lat`);
+    const lngInput = document.getElementById(`${prefix}Lng`);
+    const coordsDisplay = document.getElementById(`${prefix}CoordsDisplay`);
 
     if (latInput) latInput.value = '';
     if (lngInput) lngInput.value = '';
@@ -284,10 +285,10 @@ const MapEngine = {
     if (window.Toast) Toast.info('GPS pin cleared. Location will use text address only.');
   },
 
-  updatePickerInputs(lat, lng) {
-    const latInput = document.getElementById('formLat');
-    const lngInput = document.getElementById('formLng');
-    const coordsDisplay = document.getElementById('formCoordsDisplay');
+  updatePickerInputs(lat, lng, prefix = (this.activePickerPrefix || 'form')) {
+    const latInput = document.getElementById(`${prefix}Lat`);
+    const lngInput = document.getElementById(`${prefix}Lng`);
+    const coordsDisplay = document.getElementById(`${prefix}CoordsDisplay`);
 
     const formattedLat = parseFloat(lat).toFixed(5);
     const formattedLng = parseFloat(lng).toFixed(5);
@@ -297,7 +298,7 @@ const MapEngine = {
     if (coordsDisplay) coordsDisplay.value = `${formattedLat}, ${formattedLng}`;
   },
 
-  updatePickerRadius(lat = null, lng = null) {
+  updatePickerRadius(lat = null, lng = null, prefix = (this.activePickerPrefix || 'form')) {
     if (!this.pickerMap || !this.pickerMarker) return;
 
     if (!lat || !lng) {
@@ -306,7 +307,7 @@ const MapEngine = {
       lng = pos.lng;
     }
 
-    const precisionSelect = document.getElementById('formLocationPrecision');
+    const precisionSelect = document.getElementById(`${prefix}LocationPrecision`);
     const precision = precisionSelect ? precisionSelect.value : 'TENTATIVE_500';
 
     if (this.pickerRadiusCircle) {
@@ -327,22 +328,22 @@ const MapEngine = {
     }
   },
 
-  setPickerCoordinates(lat, lng) {
+  setPickerCoordinates(lat, lng, prefix = (this.activePickerPrefix || 'form')) {
     if (!this.pickerMap) return;
 
     if (!this.pickerMarker) {
       this.pickerMarker = L.marker([lat, lng], { draggable: true }).addTo(this.pickerMap);
       this.pickerMarker.on('dragend', (e) => {
         const pos = e.target.getLatLng();
-        this.updatePickerInputs(pos.lat, pos.lng);
-        this.updatePickerRadius(pos.lat, pos.lng);
+        this.updatePickerInputs(pos.lat, pos.lng, prefix);
+        this.updatePickerRadius(pos.lat, pos.lng, prefix);
       });
     } else {
       this.pickerMarker.setLatLng([lat, lng]);
     }
 
-    this.updatePickerInputs(lat, lng);
-    this.updatePickerRadius(lat, lng);
+    this.updatePickerInputs(lat, lng, prefix);
+    this.updatePickerRadius(lat, lng, prefix);
   },
 
   initDetailMiniMap(containerId = 'detailMiniMap', lat, lng, precision = 'EXACT') {

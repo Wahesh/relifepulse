@@ -79,6 +79,139 @@ try {
         ], 'Need request verified and approved successfully!');
     }
 
+    // 2.5 Action: Full Edit of Need Details & GIS Map Coordinates (Admin Only)
+    if ($action === 'edit_need' || $action === 'update_need_full') {
+        $title = cleanStr($input['title'] ?? '', 255);
+        $category = strtolower(cleanStr($input['category'] ?? 'other', 30));
+        $urgency = strtoupper(cleanStr($input['urgency'] ?? 'HIGH', 20));
+        $status = strtoupper(cleanStr($input['status'] ?? 'OPEN', 30));
+        $verification = strtoupper(cleanStr($input['verification'] ?? 'UNVERIFIED', 30));
+        $description = cleanStr($input['description'] ?? '', 5000);
+        $locationAddress = cleanStr($input['location_address'] ?? '', 500);
+        $locationPrecision = cleanStr($input['location_precision'] ?? 'TENTATIVE_500', 30);
+        $latitude = (isset($input['latitude']) && $input['latitude'] !== '' && $input['latitude'] !== null && is_numeric($input['latitude'])) ? (float)$input['latitude'] : null;
+        $longitude = (isset($input['longitude']) && $input['longitude'] !== '' && $input['longitude'] !== null && is_numeric($input['longitude'])) ? (float)$input['longitude'] : null;
+        $peopleCount = max(1, (int)($input['people_count'] ?? 1));
+        $vulnerableGroups = cleanStr($input['vulnerable_groups'] ?? '', 255);
+        $coverImage = cleanStr($input['cover_image'] ?? '', 500);
+        $contactName = cleanStr($input['contact_name'] ?? '', 150);
+        $contactPhone = cleanStr($input['contact_phone'] ?? '', 80);
+        $assignedTeam = cleanStr($input['assigned_team'] ?? '', 150);
+        $dispatchStatus = strtoupper(cleanStr($input['dispatch_status'] ?? 'NONE', 30));
+        $dispatchScheduledAt = cleanStr($input['dispatch_scheduled_at'] ?? '', 50);
+        $estimatedArrivalAt = cleanStr($input['estimated_arrival_at'] ?? '', 50);
+        $dispatchVehicle = cleanStr($input['dispatch_vehicle'] ?? '', 120);
+        $dispatchDriverContact = cleanStr($input['dispatch_driver_contact'] ?? '', 120);
+        $dispatchNotes = cleanStr($input['dispatch_notes'] ?? '', 2000);
+        $items = is_array($input['items'] ?? null) ? $input['items'] : [];
+
+        if (empty($title)) {
+            sendJsonResponse(false, [], 'Title / Headline is required.', 400);
+        }
+
+        $validCategories = ['lights', 'food', 'rescue', 'shelter', 'items', 'sanitation', 'other'];
+        if (!in_array($category, $validCategories, true)) $category = 'other';
+
+        $validUrgencies = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+        if (!in_array($urgency, $validUrgencies, true)) $urgency = 'HIGH';
+
+        $validStatuses = ['OPEN', 'SCHEDULED', 'IN_PROGRESS', 'PARTIALLY_FULFILLED', 'FULFILLED'];
+        if (!in_array($status, $validStatuses, true)) $status = 'OPEN';
+
+        $validVerifs = ['UNVERIFIED', 'COMMUNITY_VERIFIED', 'OFFICIAL_VERIFIED'];
+        if (!in_array($verification, $validVerifs, true)) $verification = 'UNVERIFIED';
+
+        $validPrecisions = ['EXACT', 'TENTATIVE_500', 'TENTATIVE_2000'];
+        if (!in_array($locationPrecision, $validPrecisions, true)) $locationPrecision = 'TENTATIVE_500';
+
+        $updateSql = "UPDATE `needs` SET 
+                        `title` = :title,
+                        `category` = :category,
+                        `urgency` = :urgency,
+                        `status` = :status,
+                        `verification` = :verification,
+                        `description` = :description,
+                        `people_count` = :people_count,
+                        `vulnerable_groups` = :vulnerable_groups,
+                        `cover_image` = :cover_image,
+                        `location_address` = :location_address,
+                        `location_precision` = :location_precision,
+                        `latitude` = :latitude,
+                        `longitude` = :longitude,
+                        `contact_name` = :contact_name,
+                        `contact_phone` = :contact_phone,
+                        `assigned_team` = :assigned_team,
+                        `dispatch_status` = :dispatch_status,
+                        `dispatch_scheduled_at` = :dispatch_scheduled_at,
+                        `estimated_arrival_at` = :estimated_arrival_at,
+                        `dispatch_vehicle` = :dispatch_vehicle,
+                        `dispatch_driver_contact` = :dispatch_driver_contact,
+                        `dispatch_notes` = :dispatch_notes
+                      WHERE `id` = :id";
+
+        $stmt = $pdo->prepare($updateSql);
+        $stmt->execute([
+            ':title'                   => $title,
+            ':category'                => $category,
+            ':urgency'                 => $urgency,
+            ':status'                  => $status,
+            ':verification'            => $verification,
+            ':description'             => $description,
+            ':people_count'            => $peopleCount,
+            ':vulnerable_groups'       => $vulnerableGroups,
+            ':cover_image'             => !empty($coverImage) ? $coverImage : null,
+            ':location_address'        => $locationAddress,
+            ':location_precision'      => $locationPrecision,
+            ':latitude'                => $latitude,
+            ':longitude'               => $longitude,
+            ':contact_name'            => $contactName,
+            ':contact_phone'           => $contactPhone,
+            ':assigned_team'           => !empty($assignedTeam) ? $assignedTeam : null,
+            ':dispatch_status'         => !empty($dispatchStatus) ? $dispatchStatus : 'NONE',
+            ':dispatch_scheduled_at'   => !empty($dispatchScheduledAt) ? $dispatchScheduledAt : null,
+            ':estimated_arrival_at'    => !empty($estimatedArrivalAt) ? $estimatedArrivalAt : null,
+            ':dispatch_vehicle'        => $dispatchVehicle,
+            ':dispatch_driver_contact' => $dispatchDriverContact,
+            ':dispatch_notes'          => $dispatchNotes,
+            ':id'                      => $needId
+        ]);
+
+        // Update items manifest
+        if (isset($input['items']) && is_array($input['items'])) {
+            $delStmt = $pdo->prepare("DELETE FROM `need_items` WHERE `need_id` = :id");
+            $delStmt->execute([':id' => $needId]);
+
+            $itemStmt = $pdo->prepare("INSERT INTO `need_items` (`need_id`, `item_name`, `quantity`, `unit`, `details`) VALUES (:nid, :name, :qty, :unit, :details)");
+            foreach ($items as $item) {
+                $itemName = cleanStr($item['name'] ?? $item['item_name'] ?? '', 200);
+                $itemQty = cleanStr($item['quantity'] ?? '1', 80);
+                $itemUnit = cleanStr($item['unit'] ?? 'units', 50);
+                $itemDetails = cleanStr($item['details'] ?? '', 255);
+                if (!empty($itemName)) {
+                    $itemStmt->execute([
+                        ':nid'     => $needId,
+                        ':name'    => $itemName,
+                        ':qty'     => $itemQty,
+                        ':unit'    => $itemUnit,
+                        ':details' => $itemDetails
+                    ]);
+                }
+            }
+        }
+
+        // Administrative Follow-up Log
+        $fSql = "INSERT INTO `need_followups` (`need_id`, `status_recorded`, `assigned_team`, `action_note`, `updated_by`, `created_at`) 
+                 VALUES (:nid, :st, :team, 'Need details and GIS map location updated by Administrator.', 'Relief Administrator', NOW())";
+        $fStmt = $pdo->prepare($fSql);
+        $fStmt->execute([
+            ':nid'  => $needId,
+            ':st'   => $status,
+            ':team' => !empty($assignedTeam) ? $assignedTeam : null
+        ]);
+
+        sendJsonResponse(true, ['need_id' => $needId], 'Need assessment details and map coordinates updated successfully!');
+    }
+
     // 3. Action: Schedule Dispatch
     if ($action === 'schedule_dispatch') {
         $assignedTeam = cleanStr($input['assigned_team'] ?? '', 150);

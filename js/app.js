@@ -24,6 +24,7 @@ const App = {
     // 2. Initialize UI Components
     Dashboard.init();
     NeedForm.init();
+    EditNeedModal.init();
     NeedDetail.init();
 
     // 3. Bind Global Navigation & Mapbox Events
@@ -238,6 +239,7 @@ const App = {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         NeedForm.close();
+        if (window.EditNeedModal) EditNeedModal.close();
         NeedDetail.close();
         this.closeLoginModal();
         const fulfillModal = document.getElementById('fulfillModal');
@@ -294,6 +296,9 @@ const App = {
     if (NeedDetail.currentNeedId) {
       NeedDetail.render();
     }
+    if (window.Dashboard && Store.filteredNeeds) {
+      Dashboard.renderNeedsList(Store.filteredNeeds);
+    }
     if (window.lucide) lucide.createIcons();
   },
 
@@ -314,6 +319,9 @@ const App = {
 
     if (NeedDetail.currentNeedId) {
       NeedDetail.render();
+    }
+    if (window.Dashboard && Store.filteredNeeds) {
+      Dashboard.renderNeedsList(Store.filteredNeeds);
     }
     if (window.lucide) lucide.createIcons();
   }
