@@ -139,6 +139,7 @@ const MapEngine = {
           case 'shelter': return 'SHL';
           case 'items': return 'SUP';
           case 'sanitation': return 'SAN';
+          case 'volunteers': return 'VOL';
           default: return 'LOG';
         }
       };

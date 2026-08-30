@@ -67,7 +67,7 @@ if ($method === 'GET') {
     $params = [];
 
     // Filter by Category
-    $validCategories = ['lights', 'food', 'rescue', 'shelter', 'items', 'sanitation', 'other'];
+    $validCategories = ['lights', 'food', 'rescue', 'shelter', 'items', 'sanitation', 'volunteers', 'other'];
     if (!empty($_GET['category']) && in_array(strtolower($_GET['category']), $validCategories, true)) {
         $query .= " AND n.category = :category";
         $params[':category'] = strtolower($_GET['category']);

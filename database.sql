@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS `needs` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `reference_code` VARCHAR(32) NOT NULL UNIQUE,
   `title` VARCHAR(255) NOT NULL,
-  `category` ENUM('lights', 'food', 'rescue', 'shelter', 'items', 'sanitation', 'other') NOT NULL DEFAULT 'other',
+  `category` VARCHAR(50) NOT NULL DEFAULT 'other',
   `urgency` ENUM('CRITICAL', 'HIGH', 'MEDIUM', 'LOW') NOT NULL DEFAULT 'HIGH',
   `status` ENUM('OPEN', 'SCHEDULED', 'IN_PROGRESS', 'PARTIALLY_FULFILLED', 'FULFILLED') NOT NULL DEFAULT 'OPEN',
   `verification` ENUM('UNVERIFIED', 'COMMUNITY_VERIFIED', 'OFFICIAL_VERIFIED') NOT NULL DEFAULT 'UNVERIFIED',

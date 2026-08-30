@@ -325,6 +325,7 @@ const NeedDetail = {
       shelter: 'Shelter & Tarpaulins',
       items: 'Special Supplies',
       sanitation: 'Sanitation',
+      volunteers: 'Volunteers & Manpower',
       other: 'General Relief'
     };
     return map[cat] || 'Relief';

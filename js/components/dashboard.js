@@ -294,14 +294,15 @@ const Dashboard = {
   formatCategoryName(cat) {
     const map = {
       lights: 'Power & Lighting',
-      food: 'Food Rations & Water',
-      rescue: 'Search & Rescue / Medical',
-      shelter: 'Emergency Shelter',
-      items: 'Specialized Supplies',
-      sanitation: 'Sanitation & Health',
-      other: 'General Logistics'
+      food: 'Food & Water',
+      rescue: 'Medical & Rescue',
+      shelter: 'Shelter & Bedding',
+      items: 'Special Supplies',
+      sanitation: 'Sanitation',
+      volunteers: 'Volunteers & Manpower',
+      other: 'General Relief'
     };
-    return map[cat] || 'Logistics Assessment';
+    return map[cat] || 'Relief';
   },
 
   formatTimeOnly(isoString) {
