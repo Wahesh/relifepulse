@@ -237,10 +237,6 @@ const App = {
         if (window.EditNeedModal) EditNeedModal.close();
         NeedDetail.close();
         this.closeLoginModal();
-        const fulfillModal = document.getElementById('fulfillModal');
-        if (fulfillModal) fulfillModal.classList.add('hidden');
-        const lightbox = document.getElementById('photoLightboxModal');
-        if (lightbox) lightbox.classList.add('hidden');
       }
     });
   },

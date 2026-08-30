@@ -244,54 +244,12 @@ const Dashboard = {
     card.className = `need-card is-${isFulfilled ? 'fulfilled' : urgencyClass}`;
     card.onclick = () => NeedDetail.open(need.id);
 
-    // Items preview pills (first 3)
-    const items = need.items || [];
-    let itemsPreviewHtml = '';
-    if (items.length > 0) {
-      const topItems = items.slice(0, 3);
-      itemsPreviewHtml = topItems.map(it => `
-        <span class="item-pill">
-          📦 <strong>${this.escapeHtml(it.quantity)}</strong> ${this.escapeHtml(it.item_name)}
-        </span>
-      `).join('');
-      if (items.length > 3) {
-        itemsPreviewHtml += `<span class="item-pill-more">+${items.length - 3} more items</span>`;
-      }
-    }
-
-    // Cover Image thumbnail (or first attached image)
-    const coverUrl = need.cover_image || (need.images && need.images.length > 0 ? need.images[0].image_url : null);
-    const photoCount = (need.images ? need.images.length : (need.images_count || (coverUrl ? 1 : 0)));
-    let imageThumbHtml = '';
-    if (coverUrl) {
-      imageThumbHtml = `
-        <div class="card-thumbnail-box">
-          <img src="${this.escapeHtml(coverUrl)}" alt="Need Thumbnail" class="card-thumbnail-img" loading="lazy" />
-          ${photoCount > 1 ? `<span class="card-photo-count"><i data-lucide="image"></i> ${photoCount}</span>` : ''}
-        </div>
-      `;
-    }
-
-    // Dispatch Status Badge / Alert
-    let dispatchPillHtml = '';
-    if (need.dispatch_status === 'DISPATCHED_EN_ROUTE') {
-      const etaStr = need.estimated_arrival_at ? this.formatTimeOnly(need.estimated_arrival_at) : 'En route';
-      dispatchPillHtml = `<span class="dispatch-pill en-route"><span class="dispatch-dot-pulse"></span> 🚚 In Transit (ETA ${etaStr})</span>`;
-    } else if (need.dispatch_status === 'SCHEDULED') {
-      const schedStr = need.dispatch_scheduled_at ? this.formatTimeOnly(need.dispatch_scheduled_at) : 'Planned';
-      dispatchPillHtml = `<span class="dispatch-pill">🗓️ Sched: ${schedStr}</span>`;
-    }
-
-    // Tentative tag
-    const isTentative = need.location_precision === 'TENTATIVE_500' || need.location_precision === 'TENTATIVE_2000';
-    const tentativeHtml = isTentative ? `<span class="tentative-tag">📍 Tentative Location</span>` : '';
-
-    // Comments count
+    // Updates count (comments + followups)
     const commentCount = (need.comments ? need.comments.length : (need.comments_count || 0));
 
     const isAdmin = window.App ? window.App.isAdminMode : false;
     const adminEditBtnHtml = isAdmin ? `
-      <button type="button" class="card-edit-btn" title="Admin: Edit Details & Map Pin" onclick="event.stopPropagation(); if (window.EditNeedModal) EditNeedModal.open(${need.id});">
+      <button type="button" class="card-edit-btn" title="Admin: Edit Assessment & Map" onclick="event.stopPropagation(); if (window.EditNeedModal) EditNeedModal.open(${need.id});">
         <i data-lucide="edit-3"></i> Edit
       </button>
     ` : '';
@@ -301,7 +259,6 @@ const Dashboard = {
         <div class="badge-group">
           <span class="urgency-badge ${urgencyClass}">${need.urgency}</span>
           <span class="status-badge ${statusClass}">${(need.status || 'OPEN').replace('_', ' ')}</span>
-          ${dispatchPillHtml}
           <span class="category-tag">${this.formatCategoryName(need.category)}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 6px;">
@@ -310,36 +267,20 @@ const Dashboard = {
         </div>
       </div>
 
-      <div class="card-content-wrap">
-        ${imageThumbHtml}
-        <div class="card-text-col">
-          <h3 class="card-title">${this.escapeHtml(need.title)}</h3>
-          <p class="card-description">${this.escapeHtml(need.description)}</p>
-        </div>
+      <div class="card-text-col" style="margin: 8px 0;">
+        <h3 class="card-title">${this.escapeHtml(need.title)}</h3>
+        <p class="card-description">${this.escapeHtml(need.description || need.title)}</p>
       </div>
-
-      ${itemsPreviewHtml ? `<div class="card-items-preview">${itemsPreviewHtml}</div>` : ''}
-
-      ${need.dispatch_vehicle ? `
-        <div class="card-dispatch-alert">
-          <span><i data-lucide="truck"></i> <strong>${this.escapeHtml(need.dispatch_vehicle)}</strong> (${this.escapeHtml(need.assigned_team || 'Response Unit')})</span>
-          <span>${need.dispatch_driver_contact ? `📞 ${this.escapeHtml(need.dispatch_driver_contact)}` : ''}</span>
-        </div>
-      ` : ''}
 
       <div class="card-meta-row">
         <div class="meta-item meta-location">
           <i data-lucide="map-pin"></i>
-          <span>${this.escapeHtml(need.location_address || 'Area on map')}</span>
-          ${tentativeHtml}
+          <span>${this.escapeHtml(need.location_address || 'Bidur Municipality')}</span>
         </div>
 
         <div class="card-actions-group">
-          <span class="meta-item" title="People Affected">
-            <i data-lucide="users"></i> ${need.people_count || 1} people
-          </span>
-          <span class="comments-count-pill" title="Volunteer & Public Comments">
-            <i data-lucide="message-square"></i> ${commentCount}
+          <span class="comments-count-pill" title="Field Updates & Progress Notes">
+            <i data-lucide="message-square"></i> ${commentCount} ${commentCount === 1 ? 'update' : 'updates'}
           </span>
           <span class="meta-item" style="color: var(--text-muted);">
             ${this.formatTimeAgo(need.created_at)}
