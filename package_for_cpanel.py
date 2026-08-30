@@ -19,7 +19,8 @@ def package_project():
         'index.html',
         'database.sql',
         'README.md',
-        'install.php'
+        'install.php',
+        'deploy.php'
     ]
 
     include_dirs = [
