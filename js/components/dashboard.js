@@ -247,12 +247,11 @@ const Dashboard = {
     // Updates count (comments + followups)
     const commentCount = (need.comments ? need.comments.length : (need.comments_count || 0));
 
-    const isAdmin = window.App ? window.App.isAdminMode : false;
-    const adminEditBtnHtml = isAdmin ? `
-      <button type="button" class="card-edit-btn" title="Admin: Edit Assessment & Map" onclick="event.stopPropagation(); if (window.EditNeedModal) EditNeedModal.open(${need.id});">
+    const adminEditBtnHtml = `
+      <button type="button" class="card-edit-btn" title="Edit Assessment & Map" onclick="event.stopPropagation(); NeedDetail.handleEditClick(${need.id});">
         <i data-lucide="edit-3"></i> Edit
       </button>
-    ` : '';
+    `;
 
     card.innerHTML = `
       <div class="card-top-row">

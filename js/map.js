@@ -235,37 +235,48 @@ const MapEngine = {
     if (!container) return;
 
     if (this.pickerMap) {
-      this.pickerMap.remove();
+      try {
+        this.pickerMap.remove();
+      } catch (e) {}
       this.pickerMap = null;
       this.pickerMarker = null;
       this.pickerRadiusCircle = null;
     }
 
+    if (container._leaflet_id) {
+      delete container._leaflet_id;
+      container.innerHTML = '';
+    }
+
     this.activePickerPrefix = prefix;
     const centerCoords = initialCoords || this.DEFAULT_CENTER;
 
-    this.pickerMap = L.map(containerId, {
-      center: centerCoords,
-      zoom: 13,
-      zoomControl: true
-    });
+    try {
+      this.pickerMap = L.map(containerId, {
+        center: centerCoords,
+        zoom: 13,
+        zoomControl: true
+      });
 
-    const { url, options } = this.getTileUrl(this.currentStyle);
-    this.pickerTileLayer = L.tileLayer(url, options).addTo(this.pickerMap);
+      const { url, options } = this.getTileUrl(this.currentStyle);
+      this.pickerTileLayer = L.tileLayer(url, options).addTo(this.pickerMap);
 
-    // If initial coordinates were explicitly supplied, pin them
-    if (initialCoords && initialCoords[0] && initialCoords[1]) {
-      this.setPickerCoordinates(initialCoords[0], initialCoords[1], prefix);
+      // If initial coordinates were explicitly supplied, pin them
+      if (initialCoords && initialCoords[0] && initialCoords[1]) {
+        this.setPickerCoordinates(initialCoords[0], initialCoords[1], prefix);
+      }
+
+      this.pickerMap.on('click', (e) => {
+        const { lat, lng } = e.latlng;
+        this.setPickerCoordinates(lat, lng, prefix);
+      });
+
+      setTimeout(() => {
+        if (this.pickerMap) this.pickerMap.invalidateSize();
+      }, 250);
+    } catch (err) {
+      console.warn('Leaflet picker init error:', err);
     }
-
-    this.pickerMap.on('click', (e) => {
-      const { lat, lng } = e.latlng;
-      this.setPickerCoordinates(lat, lng, prefix);
-    });
-
-    setTimeout(() => {
-      if (this.pickerMap) this.pickerMap.invalidateSize();
-    }, 250);
   },
 
   clearPickerPin(prefix = (this.activePickerPrefix || 'form')) {
@@ -356,10 +367,17 @@ const MapEngine = {
     if (!container) return;
 
     if (this.detailMiniMap) {
-      this.detailMiniMap.remove();
+      try {
+        this.detailMiniMap.remove();
+      } catch (e) {}
       this.detailMiniMap = null;
       this.detailMarker = null;
       this.detailCircle = null;
+    }
+
+    if (container._leaflet_id) {
+      delete container._leaflet_id;
+      container.innerHTML = '';
     }
 
     const latNum = parseFloat(lat);
@@ -376,33 +394,37 @@ const MapEngine = {
       return;
     }
 
-    this.detailMiniMap = L.map(containerId, {
-      center: [latNum, lngNum],
-      zoom: 14,
-      zoomControl: false,
-      attributionControl: false
-    });
+    try {
+      this.detailMiniMap = L.map(containerId, {
+        center: [latNum, lngNum],
+        zoom: 14,
+        zoomControl: false,
+        attributionControl: false
+      });
 
-    const { url, options } = this.getTileUrl(this.currentStyle);
-    this.detailTileLayer = L.tileLayer(url, options).addTo(this.detailMiniMap);
+      const { url, options } = this.getTileUrl(this.currentStyle);
+      this.detailTileLayer = L.tileLayer(url, options).addTo(this.detailMiniMap);
 
-    this.detailMarker = L.marker([lat, lng]).addTo(this.detailMiniMap);
+      this.detailMarker = L.marker([lat, lng]).addTo(this.detailMiniMap);
 
-    if (precision === 'TENTATIVE_500' || precision === 'TENTATIVE_2000') {
-      const radius = precision === 'TENTATIVE_2000' ? 2000 : 500;
-      this.detailCircle = L.circle([lat, lng], {
-        radius: radius,
-        color: '#38bdf8',
-        weight: 1.5,
-        dashArray: '5, 5',
-        fillColor: '#0284c7',
-        fillOpacity: 0.15
-      }).addTo(this.detailMiniMap);
+      if (precision === 'TENTATIVE_500' || precision === 'TENTATIVE_2000') {
+        const radius = precision === 'TENTATIVE_2000' ? 2000 : 500;
+        this.detailCircle = L.circle([lat, lng], {
+          radius: radius,
+          color: '#38bdf8',
+          weight: 1.5,
+          dashArray: '5, 5',
+          fillColor: '#0284c7',
+          fillOpacity: 0.15
+        }).addTo(this.detailMiniMap);
+      }
+
+      setTimeout(() => {
+        if (this.detailMiniMap) this.detailMiniMap.invalidateSize();
+      }, 250);
+    } catch (err) {
+      console.warn('Detail mini map init error:', err);
     }
-
-    setTimeout(() => {
-      if (this.detailMiniMap) this.detailMiniMap.invalidateSize();
-    }, 250);
   },
 
   escapeHtml(str) {

@@ -103,7 +103,15 @@ const App = {
       if (isValid) {
         this.closeLoginModal();
         this.enableAdminMode();
-        Toast.success('Coordinator access granted. Official verification and dispatch controls enabled.');
+        Toast.success('Coordinator access granted.');
+        
+        if (this.pendingEditNeedId) {
+          const editId = this.pendingEditNeedId;
+          this.pendingEditNeedId = null;
+          if (window.EditNeedModal) {
+            setTimeout(() => EditNeedModal.open(editId), 150);
+          }
+        }
       } else {
         if (this.loginErrorEl) {
           this.loginErrorEl.textContent = 'Invalid coordinator passcode. Access denied.';

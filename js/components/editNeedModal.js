@@ -37,8 +37,11 @@ const EditNeedModal = {
   },
 
   async open(needId) {
+    if (!this.modal) this.modal = document.getElementById('editNeedModal');
+    if (!this.form) this.form = document.getElementById('editNeedForm');
     if (!this.modal) return;
-    this.currentNeedId = needId;
+
+    this.currentNeedId = parseInt(needId);
 
     const need = await Store.getNeed(needId);
     if (!need) {

@@ -73,11 +73,9 @@ const NeedDetail = {
           <span class="ref-code">${need.reference_code || ('REQ-' + need.id)}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          ${isAdmin ? `
-            <button type="button" class="btn-sm-outline" style="color: #60a5fa; border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.1); cursor: pointer;" onclick="if (window.EditNeedModal) EditNeedModal.open(${need.id});">
-              <i data-lucide="edit-3"></i> Edit
-            </button>
-          ` : ''}
+          <button type="button" class="btn-sm-outline" style="color: #60a5fa; border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.1); cursor: pointer;" onclick="NeedDetail.handleEditClick(${need.id});">
+            <i data-lucide="edit-3"></i> Edit Details & Map
+          </button>
           <button class="modal-close-btn" onclick="NeedDetail.close()"><i data-lucide="x"></i></button>
         </div>
       </div>
@@ -273,6 +271,23 @@ const NeedDetail = {
       await this.render();
     } catch (err) {
       Toast.error('Failed to post update: ' + err.message);
+    }
+  },
+
+  handleEditClick(needId) {
+    const id = needId || this.currentNeedId;
+    if (!id) return;
+
+    if (!window.App || !window.App.isAdminMode) {
+      Toast.info('Coordinator authentication required to edit assessment details & coordinates.');
+      if (window.App) {
+        window.App.pendingEditNeedId = id;
+        window.App.openLoginModal();
+      }
+      return;
+    }
+    if (window.EditNeedModal) {
+      EditNeedModal.open(id);
     }
   },
 
