@@ -649,7 +649,7 @@ const Store = {
         description: "Ground floor completely submerged. 65 villagers relocated to concrete school terrace with zero lighting and power for 48 hours. Require high-lumen solar lamps and power banks for emergency communication.",
         people_count: 65,
         vulnerable_groups: "14 elderly, 9 infants under 3 years",
-        cover_image: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80",
+        cover_image: "",
         location_address: "Bhadrakali Higher Secondary School, Bidur Ward 4, Nuwakot",
         location_precision: "TENTATIVE_500",
         latitude: 27.9125,
@@ -669,10 +669,7 @@ const Store = {
           { id: 2, item_name: "Ready-to-Eat Rations / Biscuits", quantity: "65", unit: "packs", details: "High calorie relief pack" },
           { id: 3, item_name: "Multi-device Solar Power Bank Charging Hub", quantity: "2", unit: "units", details: "For phone battery triage" }
         ],
-        images: [
-          { id: 1, image_url: "https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80", caption: "Camp terrace in pitch darkness", stage: "REPORTED", uploaded_by: "Ramesh Thapa" },
-          { id: 2, image_url: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80", caption: "Solar kits & rations loaded on truck", stage: "DISPATCH", uploaded_by: "SolarAid Nepal" }
-        ],
+        images: [],
         comments: [
           { id: 1, author_name: "Binod (Field Scout)", author_role: "Volunteer", comment_text: "North access bridge cleared by excavator at 11:30 AM. 4WD vehicles can now reach the school gate.", created_at: "2026-08-30T07:30:00Z" }
         ],
@@ -691,7 +688,7 @@ const Store = {
         description: "Water level rising rapidly (approx 4.5 feet). 18 residents trapped on second-floor balcony. Current too strong for wading.",
         people_count: 18,
         vulnerable_groups: "4 injured, 1 pregnant mother",
-        cover_image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80",
+        cover_image: "",
         location_address: "Trishuli Riverside Settlement, Bidur Ward 1, Nuwakot",
         location_precision: "TENTATIVE_500",
         latitude: 27.9220,
@@ -711,9 +708,7 @@ const Store = {
           { id: 5, item_name: "Certified Lifejackets / PFDs", quantity: "20", unit: "vests", details: "Adult & child sizes" },
           { id: 6, item_name: "Emergency Trauma & First Aid Kit", quantity: "2", unit: "kits", details: "Wound dressings & splints" }
         ],
-        images: [
-          { id: 3, image_url: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80", caption: "Rising water around homes", stage: "REPORTED", uploaded_by: "Sita Sharma" }
-        ],
+        images: [],
         comments: [],
         followups: [
           { id: 2, status_recorded: "IN_PROGRESS", assigned_team: "Red Cross Swift Water Rescue #1", action_note: "DISPATCHED EN ROUTE via Trishuli highway. ETA 10:00 AM.", updated_by: "Rescue Command", created_at: "2026-08-30T09:10:00Z" }
@@ -730,7 +725,7 @@ const Store = {
         description: "Community health post backup generator fuel exhausted. Need portable ice boxes and insulin pens for 6 diabetic patients before supplies spoil in heat.",
         people_count: 6,
         vulnerable_groups: "6 chronic diabetic patients",
-        cover_image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80",
+        cover_image: "",
         location_address: "Battar Health Post, Bidur Ward 3, Nuwakot",
         location_precision: "EXACT",
         latitude: 27.9050,
@@ -744,9 +739,7 @@ const Store = {
           { id: 8, item_name: "Human Mixtard Insulin Vials (100IU/ml)", quantity: "15", unit: "vials", details: "Urgent" },
           { id: 9, item_name: "Glucometer Strips & Syringes", quantity: "100", unit: "pcs", details: "Standard 31G" }
         ],
-        images: [
-          { id: 4, image_url: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80", caption: "Clinic thermometer rising", stage: "REPORTED", uploaded_by: "Dr. K. Adhikari" }
-        ],
+        images: [],
         comments: [],
         followups: []
       }

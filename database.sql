@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS `need_followups` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ------------------------------------------------------------------------------
--- Initial Seed Data with Real Image URLs and Dispatch Schedules
+-- Initial Seed Data with Real Dispatch Schedules
 -- ------------------------------------------------------------------------------
 INSERT INTO `needs` 
 (`id`, `reference_code`, `title`, `category`, `urgency`, `status`, `verification`, `description`, `people_count`, `vulnerable_groups`, `cover_image`, `location_address`, `location_precision`, `latitude`, `longitude`, `contact_name`, `contact_phone`, `assigned_team`, `dispatch_status`, `dispatch_scheduled_at`, `dispatched_at`, `estimated_arrival_at`, `dispatch_vehicle`, `dispatch_driver_contact`, `dispatch_notes`, `created_at`)
@@ -138,7 +138,7 @@ VALUES
   'Grid power lines collapsed after severe storm. Over 65 evacuated villagers including small children are in total darkness at the local community hall. Need portable solar floodlights, rechargeable lanterns, and mobile charging stations for emergency communications.', 
   65, 
   '12 infants, 9 elderly, 3 pregnant mothers', 
-  'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=900&q=80', 
+  NULL, 
   'Bhadrakali Community School, Bidur Ward 4, Nuwakot (Near Suspension Bridge)', 
   'TENTATIVE_500', 
   27.9125000, 
@@ -166,7 +166,7 @@ VALUES
   'Water level rose above 4 feet on ground floor. 18 people stranded on rooftops without dry access. Need rubber inflatable boat with outboard motor or trained oarsmen to ferry families to higher ground.', 
   18, 
   '4 children, 2 elderly needing mobility aid', 
-  'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=80', 
+  NULL, 
   'Trishuli Riverside Settlement, Bidur Ward 1, Nuwakot (Accessible via South embankment)', 
   'EXACT', 
   27.9220000, 
@@ -194,7 +194,7 @@ VALUES
   'Municipal water supply pipeline cracked and contaminated. 40 households without drinking water for 36 hours. Require sealed 20L water jars, water purification tablets (Aquatabs), and dry food packages (beaten rice, biscuits, lentils).', 
   120, 
   'Children and senior citizens experiencing dehydration symptoms', 
-  'https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=900&q=80', 
+  NULL, 
   'Battar Health Post & Relief Center, Bidur Ward 3, Nuwakot', 
   'TENTATIVE_500', 
   27.9050000, 
@@ -222,7 +222,7 @@ VALUES
   'Two diabetic patients urgently require Lantus & Regular insulin with ice packs to maintain cold chain. Also urgently need 15 cans of infant formula milk (Stage 1 & 2) and sterile feeding bottles.', 
   8, 
   '2 diabetic patients, 4 infants under 1 yr', 
-  'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80', 
+  NULL, 
   'Bidur Sub-Health Post Annex, Ward 9 Hilltop Road, Nuwakot', 
   'EXACT', 
   27.9155000, 
@@ -250,7 +250,7 @@ VALUES
   'Heavy rain continuing. 15 damaged roofs causing water leaks inside temporary shelters. Tarpaulins (size 18x24 ft) and nylon ropes needed to secure living quarters.', 
   45, 
   '7 families', 
-  'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=900&q=80', 
+  NULL, 
   'Bidur Public Sports Ground Campsite, Nuwakot', 
   'EXACT', 
   27.9080000, 
@@ -278,7 +278,7 @@ VALUES
   'Emergency medical triage tent needed 24/7 lighting and charging for field radios. 4 solar light kits delivered and installed successfully.', 
   30, 
   'Medical staff and emergency triage patients', 
-  'https://images.unsplash.com/photo-1508873696983-2df5293cb32f?auto=format&fit=crop&w=900&q=80', 
+  NULL, 
   'Red Cross Sub-Branch Office, Ward 1', 
   'EXACT', 
   27.7080000, 
@@ -296,13 +296,13 @@ VALUES
   NOW() - INTERVAL 2 DAY
 );
 
--- Update the fulfilled record (#6) with closure details and proof photo
+-- Update the fulfilled record (#6) with closure details
 UPDATE `needs` SET 
   `fulfilled_at` = NOW() - INTERVAL 1 DAY,
   `fulfilled_by` = 'Solar Nepal Volunteers & Youth Action',
   `fulfillment_resources` = '4x 100W Solar Panels, 8 LED tube lamps, 2 battery inverter hubs',
   `fulfillment_remarks` = 'Installed and fully operational. Camp has uninterrupted power for field radios and patient examination.',
-  `fulfillment_proof_image` = 'https://images.unsplash.com/photo-1508873696983-2df5293cb32f?auto=format&fit=crop&w=900&q=80'
+  `fulfillment_proof_image` = NULL
 WHERE `id` = 6;
 
 -- Insert detailed items
@@ -323,22 +323,11 @@ INSERT INTO `need_items` (`need_id`, `item_name`, `quantity`, `unit`, `details`)
 (5, 'Nylon Ropes (10mm thick)', '10', 'rolls', '50 meters each roll'),
 (6, 'Solar LED Lighting Kit', '4', 'sets', 'Delivered & installed');
 
--- Insert Photo Gallery records
-INSERT INTO `need_images` (`need_id`, `image_url`, `caption`, `stage`, `uploaded_by`) VALUES
-(1, 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=900&q=80', 'Community hall with fallen power lines outside', 'REPORTED', 'Ramesh Sharma'),
-(1, 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=900&q=80', 'Temporary shelter room in darkness', 'REPORTED', 'Volunteer Rohan'),
-(2, 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=80', 'Flooded ground floor and submerged roadway', 'REPORTED', 'Anita Shrestha'),
-(2, 'https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=900&q=80', 'Inflatable rescue craft being prepared for launch', 'DISPATCH', 'Rescue Unit 03'),
-(3, 'https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=900&q=80', 'Broken pipeline and water collection point', 'REPORTED', 'Kiran Maharjan'),
-(4, 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80', 'Insulin vials packed inside cold-chain thermos', 'DISPATCH', 'Nurse Sarita'),
-(5, 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=900&q=80', 'Leaking tarp roof at temporary campsite', 'REPORTED', 'Bikash Gurung'),
-(6, 'https://images.unsplash.com/photo-1508873696983-2df5293cb32f?auto=format&fit=crop&w=900&q=80', 'Mounted solar panels and LED floodlights operational', 'FULFILLMENT', 'Solar Nepal Volunteers');
-
 -- Insert initial comments
 INSERT INTO `need_comments` (`need_id`, `author_name`, `author_role`, `comment_text`, `image_url`, `created_at`) VALUES
 (1, 'Volunteer Rohan', 'Volunteer', 'I am organizing 4 solar lanterns from our community warehouse. Leaving in 45 minutes.', NULL, NOW() - INTERVAL 2 HOUR),
 (1, 'Sita Adhikari', 'Donor / Provider', 'We have 2 generator sets available at Kupondole depot. Please let us know if fuel is available.', NULL, NOW() - INTERVAL 1 HOUR),
-(2, 'Officer Karki (Disaster Response)', 'Official Responder', 'Boat team has crossed the lower bridge. Approaching via southern bank. Contact Anita on radio channel 3.', 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=80', NOW() - INTERVAL 3 HOUR),
+(2, 'Officer Karki (Disaster Response)', 'Official Responder', 'Boat team has crossed the lower bridge. Approaching via southern bank. Contact Anita on radio channel 3.', NULL, NOW() - INTERVAL 3 HOUR),
 (3, 'Youth Club volunteer', 'Volunteer', 'Local spring water is muddy. Clean jars are urgently needed before dusk.', NULL, NOW() - INTERVAL 4 HOUR);
 
 -- Insert initial follow-up log
