@@ -265,18 +265,9 @@ if ($method === 'POST') {
     $validPrecisions = ['EXACT', 'TENTATIVE_500', 'TENTATIVE_2000'];
     if (!in_array($locationPrecision, $validPrecisions, true)) $locationPrecision = 'TENTATIVE_500';
 
-    // Fallback cover image if none provided
+    // Keep cover image null if none provided
     if (empty($coverImage)) {
-        $categoryDefaults = [
-            'lights'    => 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
-            'rescue'    => 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
-            'food'      => 'https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=800&q=80',
-            'items'     => 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
-            'shelter'   => 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
-            'sanitation'=> 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
-            'other'     => 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=800&q=80'
-        ];
-        $coverImage = $categoryDefaults[$category] ?? $categoryDefaults['other'];
+        $coverImage = null;
     }
 
     $referenceCode = 'REQ-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(2)));
