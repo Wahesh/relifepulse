@@ -1,0 +1,83 @@
+name: Deploy to VPS / Cloud via SSH
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ssh-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to VPS Server via SSH/Rsync
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP for Pre-deploy Check
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, fileinfo, gd, mbstring, json
+          coverage: none
+
+      - name: Pre-deployment Syntax Validation
+        run: |
+          echo "Verifying PHP scripts before deployment..."
+          find api/ -name "*.php" -exec php -l {} \;
+          php -l install.php
+
+      - name: Deploy to VPS via SSH Rsync
+        uses: easingthemes/ssh-deploy@v5.0.2
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          ARGS: "-rlgoDzvO --delete"
+          SOURCE: "/"
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_USER: ${{ secrets.SSH_USER }}
+          REMOTE_PORT: ${{ secrets.SSH_PORT || '22' }}
+          TARGET: ${{ secrets.SSH_TARGET_DIR || '/var/www/html/' }}
+          EXCLUDES: |
+            /.git/
+            /.github/
+            /.vscode/
+            /.idea/
+            /__pycache__/
+            /package_for_cpanel.py
+            /package_for_cpanel.bat
+            /deploy_ftp.py
+            /reliefpulse_deploy.zip
+            /.gitignore
+            /*.tmp
+            /*.log
+
+      - name: Post-Deployment Remote Tasks (Permissions & Hardening)
+        if: ${{ secrets.SSH_KEY != '' && secrets.SSH_HOST != '' }}
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            TARGET_DIR="${{ secrets.SSH_TARGET_DIR || '/var/www/html/' }}"
+            echo "Configuring permissions on $TARGET_DIR ..."
+            mkdir -p "$TARGET_DIR/uploads"
+            chmod 755 "$TARGET_DIR/uploads"
+            
+            # Ensure .htaccess exists in uploads
+            if [ ! -f "$TARGET_DIR/uploads/.htaccess" ]; then
+              cat << 'EOF' > "$TARGET_DIR/uploads/.htaccess"
+            # Prevent execution of any scripts in the uploads directory
+            <FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|php8|phps|pl|py|cgi|sh|asp|aspx|exe|bat|cmd)$">
+                Order Deny,Allow
+                Deny from all
+            </FilesMatch>
+            Options -Indexes -ExecCGI
+            EOF
+            fi
+            echo "✅ Deployment tasks completed successfully."

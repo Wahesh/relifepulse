@@ -1,0 +1,65 @@
+name: Deploy to cPanel / FTP
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry Run (Simulate upload without changing files)'
+        required: false
+        default: 'false'
+        type: boolean
+
+concurrency:
+  group: deploy-ftp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to Hosting via FTP/FTPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup PHP for Pre-deploy Check
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, fileinfo, gd, mbstring, json
+          coverage: none
+
+      - name: Pre-deployment Syntax Validation
+        run: |
+          echo "Verifying PHP scripts before deployment..."
+          find api/ -name "*.php" -exec php -l {} \;
+          php -l install.php
+
+      - name: Sync Files to Server via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/public_html/' }}
+          dry-run: ${{ github.event.inputs.dry_run == 'true' }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.vscode/**
+            **/.idea/**
+            **/__pycache__/**
+            package_for_cpanel.py
+            package_for_cpanel.bat
+            deploy_ftp.py
+            reliefpulse_deploy.zip
+            .gitignore
+            *.tmp
+            *.log

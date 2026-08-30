@@ -1,0 +1,33 @@
+# Environment and Credentials
+.env
+.env.local
+*.local
+
+# Temporary files & Logs
+*.log
+*.tmp
+temp/
+logs/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor folders
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Uploads directory files (preserve directory and .htaccess)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
