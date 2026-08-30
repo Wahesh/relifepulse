@@ -24,6 +24,42 @@ const EditNeedModal = {
       btnClearPin.addEventListener('click', () => MapEngine.clearPickerPin('editForm'));
     }
 
+    // Auto-Find Location on Map while typing
+    const editLocInput = document.getElementById('editFormLocationAddress');
+    const btnEditFindLoc = document.getElementById('btnEditFindLocationOnMap');
+    let editDebounceTimer = null;
+
+    if (editLocInput) {
+      editLocInput.addEventListener('input', () => {
+        clearTimeout(editDebounceTimer);
+        editDebounceTimer = setTimeout(() => {
+          const val = editLocInput.value.trim();
+          if (val.length >= 3) {
+            MapEngine.searchAndPinLocation(val, 'editForm');
+          }
+        }, 750);
+      });
+
+      editLocInput.addEventListener('change', () => {
+        const val = editLocInput.value.trim();
+        if (val.length >= 3) {
+          MapEngine.searchAndPinLocation(val, 'editForm');
+        }
+      });
+    }
+
+    if (btnEditFindLoc && editLocInput) {
+      btnEditFindLoc.addEventListener('click', () => {
+        const val = editLocInput.value.trim();
+        if (val) {
+          MapEngine.searchAndPinLocation(val, 'editForm');
+        } else {
+          Toast.info('Please type a location name or landmark first.');
+          editLocInput.focus();
+        }
+      });
+    }
+
     // Modal Close buttons
     const btnClose = document.getElementById('btnCloseEditModal');
     const btnCancel = document.getElementById('btnCancelEditNeed');

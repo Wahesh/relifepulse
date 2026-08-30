@@ -36,6 +36,42 @@ const NeedForm = {
       btnClearPin.addEventListener('click', () => MapEngine.clearPickerPin());
     }
 
+    // Auto-Find Location on Map while typing
+    const locInput = document.getElementById('formLocationAddress');
+    const btnFindLoc = document.getElementById('btnFindLocationOnMap');
+    let debounceTimer = null;
+
+    if (locInput) {
+      locInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          const val = locInput.value.trim();
+          if (val.length >= 3) {
+            MapEngine.searchAndPinLocation(val, 'form');
+          }
+        }, 750);
+      });
+
+      locInput.addEventListener('change', () => {
+        const val = locInput.value.trim();
+        if (val.length >= 3) {
+          MapEngine.searchAndPinLocation(val, 'form');
+        }
+      });
+    }
+
+    if (btnFindLoc && locInput) {
+      btnFindLoc.addEventListener('click', () => {
+        const val = locInput.value.trim();
+        if (val) {
+          MapEngine.searchAndPinLocation(val, 'form');
+        } else {
+          Toast.info('Please type a location name or landmark first.');
+          locInput.focus();
+        }
+      });
+    }
+
     // Modal Close buttons
     const btnClose = document.getElementById('btnCloseRecordModal');
     const btnCancel = document.getElementById('btnCancelRecord');

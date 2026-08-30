@@ -363,6 +363,68 @@ const MapEngine = {
     this.updatePickerRadius(lat, lng, prefix);
   },
 
+  async searchAndPinLocation(query, prefix = (this.activePickerPrefix || 'form'), autoZoom = 14) {
+    if (!query || typeof query !== 'string') return null;
+    const cleanQuery = query.trim();
+    if (cleanQuery.length < 2) return null;
+
+    const token = this.MAPBOX_TOKEN ? this.MAPBOX_TOKEN.trim() : '';
+    const isValidMapboxToken = token && token.startsWith('pk.') && !token.includes('YOUR_MAPBOX');
+
+    // 1. Mapbox Geocoding (Prioritize Nepal / Nuwakot Proximity)
+    if (isValidMapboxToken) {
+      try {
+        const proximity = `${this.DEFAULT_CENTER[1]},${this.DEFAULT_CENTER[0]}`; // lng, lat
+        const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(cleanQuery)}.json?access_token=${token}&country=NP&proximity=${proximity}&limit=1`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.features && data.features.length > 0) {
+            const feat = data.features[0];
+            const lng = feat.center[0];
+            const lat = feat.center[1];
+            this.setPickerCoordinates(lat, lng, prefix);
+            if (this.pickerMap) {
+              this.pickerMap.setView([lat, lng], autoZoom);
+            }
+            if (window.Toast) {
+              Toast.info(`📍 Map pin placed at: ${feat.text || feat.place_name}`);
+            }
+            return { lat, lng, place_name: feat.place_name };
+          }
+        }
+      } catch (err) {
+        console.warn('Mapbox forward geocode error, checking OSM:', err);
+      }
+    }
+
+    // 2. OpenStreetMap Nominatim Fallback
+    try {
+      const searchTarget = cleanQuery.toLowerCase().includes('nepal') ? cleanQuery : `${cleanQuery}, Nuwakot, Nepal`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchTarget)}&countrycodes=np&limit=1`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lng = parseFloat(data[0].lon);
+          this.setPickerCoordinates(lat, lng, prefix);
+          if (this.pickerMap) {
+            this.pickerMap.setView([lat, lng], autoZoom);
+          }
+          if (window.Toast) {
+            Toast.info(`📍 Map pin placed at: ${data[0].display_name.split(',')[0]}`);
+          }
+          return { lat, lng, place_name: data[0].display_name };
+        }
+      }
+    } catch (err) {
+      console.warn('Nominatim geocoding error:', err);
+    }
+
+    return null;
+  },
+
   initDetailMiniMap(containerId = 'detailMiniMap', lat, lng, precision = 'EXACT') {
     const container = document.getElementById(containerId);
     if (!container) return;
