@@ -190,8 +190,6 @@ const Dashboard = {
     this.animateNumber('statTotalCount', stats.total_needs || 0);
     this.animateNumber('statCriticalCount', stats.critical_needs || 0);
     this.animateNumber('statProgressCount', stats.in_progress_needs || 0);
-    this.animateNumber('statFulfilledCount', stats.fulfilled_needs || 0);
-    this.animateNumber('statPeopleCount', stats.people_impacted || 0);
   },
 
   animateNumber(elementId, targetValue) {

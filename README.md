@@ -15,7 +15,7 @@ An enterprise-grade, responsive emergency management platform built for **PHP (7
    - **Field Photo Attachment**: Situation photo uploads or remote image URLs with client-side preview.
 
 2. **Public Operations Dashboard**:
-   - **Live Metric Aggregate Counters**: Total Assessed, Priority 1 Critical, Dispatched In-Transit, Handover Verified, Total Impacted Population.
+   - **Live Metric Aggregate Counters**: Total Assessed, Priority 1 Critical, Dispatched In-Transit.
    - **Interactive GIS Map**: Urgency-coded custom pins, in-transit pulsing indicators, tentative spatial boundary circles, and popup cards.
    - **Multi-attribute Query Engine**: Instant text search across items, locations, vehicles, and contacts; sector filter chips; status and priority selectors.
    - **Layout Modes**: Split Map/List, Full Map, and Full Records Grid.
