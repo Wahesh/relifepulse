@@ -428,6 +428,13 @@ const Store = {
     }
   },
 
+  async updateNeedStatus(needId, status, followupNote = '') {
+    return this.updateAdminStatus(needId, {
+      status: status,
+      followup_note: followupNote
+    });
+  },
+
   async updateAdminStatus(needId, payload) {
     if (this.isOnlineBackend) {
       const res = await fetch('api/admin.php', {
@@ -435,23 +442,33 @@ const Store = {
         headers: this.getAdminHeaders(),
         body: JSON.stringify({
           action: 'update_status',
-          need_id: needId,
+          need_id: parseInt(needId),
           ...payload
         })
       });
       const data = await res.json();
-      if (!data.success) throw new Error(data.message);
+      if (!data.success) throw new Error(data.message || 'Status update failed');
       await this.refresh();
       return data;
     }
 
     const need = this.needs.find(n => n.id === parseInt(needId));
     if (need) {
-      if (payload.status) need.status = payload.status;
+      if (payload.status) {
+        need.status = payload.status;
+        if (payload.status === 'DISPATCHED') {
+          need.dispatch_status = 'DISPATCHED_EN_ROUTE';
+          need.dispatched_at = need.dispatched_at || new Date().toISOString();
+        } else if (payload.status === 'FULFILLED') {
+          need.dispatch_status = 'DELIVERED';
+          need.fulfilled_at = need.fulfilled_at || new Date().toISOString();
+        }
+      }
       if (payload.verification) need.verification = payload.verification;
       if (payload.assigned_team) need.assigned_team = payload.assigned_team;
 
       if (payload.followup_note) {
+        need.followups = need.followups || [];
         need.followups.unshift({
           id: Date.now(),
           status_recorded: need.status,
@@ -465,6 +482,7 @@ const Store = {
       this.saveLocalStorage();
       this.calculateLocalStats();
       this.notify();
+      return { success: true, data: { need_id: need.id, status: need.status } };
     }
   },
 

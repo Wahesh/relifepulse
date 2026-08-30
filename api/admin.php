@@ -113,13 +113,13 @@ try {
             sendJsonResponse(false, [], 'Title / Headline is required.', 400);
         }
 
-        $validCategories = ['lights', 'food', 'rescue', 'shelter', 'items', 'sanitation', 'other'];
+        $validCategories = ['lights', 'food', 'rescue', 'shelter', 'items', 'sanitation', 'volunteers', 'other'];
         if (!in_array($category, $validCategories, true)) $category = 'other';
 
         $validUrgencies = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
         if (!in_array($urgency, $validUrgencies, true)) $urgency = 'HIGH';
 
-        $validStatuses = ['OPEN', 'SCHEDULED', 'IN_PROGRESS', 'PARTIALLY_FULFILLED', 'FULFILLED'];
+        $validStatuses = ['OPEN', 'SCHEDULED', 'DISPATCHED', 'IN_PROGRESS', 'PARTIALLY_FULFILLED', 'FULFILLED'];
         if (!in_array($status, $validStatuses, true)) $status = 'OPEN';
 
         $validVerifs = ['UNVERIFIED', 'COMMUNITY_VERIFIED', 'OFFICIAL_VERIFIED'];
@@ -321,7 +321,7 @@ try {
         $followupNote = cleanStr($input['followup_note'] ?? '', 2000);
         $updatedBy = cleanStr($input['updated_by'] ?? 'Relief Coordinator', 150);
 
-        $validStatuses = ['OPEN', 'SCHEDULED', 'IN_PROGRESS', 'PARTIALLY_FULFILLED', 'FULFILLED'];
+        $validStatuses = ['OPEN', 'SCHEDULED', 'DISPATCHED', 'IN_PROGRESS', 'PARTIALLY_FULFILLED', 'FULFILLED'];
         if (!in_array($status, $validStatuses, true)) $status = 'OPEN';
 
         $validVerifs = ['UNVERIFIED', 'COMMUNITY_VERIFIED', 'OFFICIAL_VERIFIED'];
@@ -335,6 +335,12 @@ try {
             ':team'         => !empty($assignedTeam) ? $assignedTeam : null,
             ':id'           => $needId
         ]);
+
+        if ($status === 'DISPATCHED') {
+            $pdo->prepare("UPDATE `needs` SET `dispatch_status` = 'DISPATCHED_EN_ROUTE', `dispatched_at` = COALESCE(`dispatched_at`, NOW()) WHERE `id` = :id")->execute([':id' => $needId]);
+        } elseif ($status === 'FULFILLED') {
+            $pdo->prepare("UPDATE `needs` SET `dispatch_status` = 'DELIVERED', `fulfilled_at` = COALESCE(`fulfilled_at`, NOW()) WHERE `id` = :id")->execute([':id' => $needId]);
+        }
 
         if (!empty($followupNote)) {
             $fSql = "INSERT INTO `need_followups` (`need_id`, `status_recorded`, `assigned_team`, `action_note`, `updated_by`, `created_at`) 
