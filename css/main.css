@@ -451,6 +451,8 @@ button, input, select, textarea {
   flex-direction: column;
   overflow: hidden;
   box-shadow: var(--shadow-sm);
+  min-height: 0;
+  height: 100%;
 }
 
 .cards-header-bar {
@@ -460,6 +462,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .results-count-wrapper {
@@ -482,11 +485,37 @@ button, input, select, textarea {
 
 .needs-grid {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) rgba(15, 23, 42, 0.4);
+}
+
+.needs-grid::-webkit-scrollbar {
+  width: 6px;
+}
+.needs-grid::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 4px;
+}
+.needs-grid::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 4px;
+}
+.needs-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.65);
+}
+
+.display-container.view-grid-only .needs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  align-content: start;
+  gap: 1rem;
 }
 
 /* Responsive Breakpoints */
@@ -499,7 +528,7 @@ button, input, select, textarea {
     height: 420px;
   }
   .needs-grid {
-    max-height: 600px;
+    max-height: 650px;
   }
 }
 
