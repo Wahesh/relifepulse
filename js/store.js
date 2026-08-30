@@ -131,6 +131,12 @@ const Store = {
           const statsData = await statsRes.json();
           this.needs = needsData.data || [];
           this.stats = statsData.data || null;
+
+          // Auto-apply Mapbox Token from server config if available
+          if (this.stats && this.stats.mapbox_token && typeof MapEngine !== 'undefined') {
+            MapEngine.setMapboxToken(this.stats.mapbox_token, false);
+          }
+
           this.notify();
           return;
         }
@@ -247,8 +253,8 @@ const Store = {
       cover_image: payload.cover_image || '',
       location_address: payload.location_address,
       location_precision: payload.location_precision || 'TENTATIVE_500',
-      latitude: payload.latitude || 27.9150,
-      longitude: payload.longitude || 85.1636,
+      latitude: (payload.latitude && !isNaN(parseFloat(payload.latitude)) && parseFloat(payload.latitude) !== 0) ? parseFloat(payload.latitude) : null,
+      longitude: (payload.longitude && !isNaN(parseFloat(payload.longitude)) && parseFloat(payload.longitude) !== 0) ? parseFloat(payload.longitude) : null,
       contact_name: payload.contact_name,
       contact_phone: payload.contact_phone,
       dispatch_status: 'NONE',

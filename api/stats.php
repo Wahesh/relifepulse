@@ -20,7 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'fulfilled_needs'   => 0,
             'people_impacted'   => 0,
             'by_category'       => [],
-            'by_urgency'        => []
+            'by_urgency'        => [],
+            'mapbox_token'      => defined('MAPBOX_ACCESS_TOKEN') ? MAPBOX_ACCESS_TOKEN : (getenv('MAPBOX_ACCESS_TOKEN') ?: '')
         ];
 
         // Overall counts

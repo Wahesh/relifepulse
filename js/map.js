@@ -52,12 +52,17 @@ const MapEngine = {
     };
   },
 
-  setMapboxToken(token) {
+  setMapboxToken(token, showToast = true) {
     if (!token) return;
-    this.MAPBOX_TOKEN = token.trim();
-    localStorage.setItem('reliefpulse_mapbox_token', this.MAPBOX_TOKEN);
-    this.refreshTileLayers();
-    if (window.Toast) Toast.success('Mapbox Access Token updated successfully!');
+    const cleanToken = token.trim();
+    if (!cleanToken.startsWith('pk.')) return;
+    const isNew = this.MAPBOX_TOKEN !== cleanToken;
+    this.MAPBOX_TOKEN = cleanToken;
+    localStorage.setItem('reliefpulse_mapbox_token', cleanToken);
+    if (isNew) {
+      this.refreshTileLayers();
+      if (showToast && window.Toast) Toast.success('Mapbox Satellite & Vector Layers activated!');
+    }
   },
 
   setMapStyle(styleName) {
@@ -122,7 +127,7 @@ const MapEngine = {
       const lat = parseFloat(need.latitude);
       const lng = parseFloat(need.longitude);
 
-      if (isNaN(lat) || isNaN(lng)) return;
+      if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0) || Math.abs(lat) < 0.001) return;
 
       bounds.push([lat, lng]);
 
@@ -357,7 +362,10 @@ const MapEngine = {
       this.detailCircle = null;
     }
 
-    if (!lat || !lng || isNaN(lat) || isNaN(lng)) {
+    const latNum = parseFloat(lat);
+    const lngNum = parseFloat(lng);
+
+    if (!lat || !lng || isNaN(latNum) || isNaN(lngNum) || (latNum === 0 && lngNum === 0) || Math.abs(latNum) < 0.001) {
       container.innerHTML = `
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 180px; background: rgba(15, 23, 42, 0.7); border: 1px dashed #243452; border-radius: 8px; color: var(--text-muted); font-size: 0.82rem; text-align: center; padding: 1rem;">
           <span style="font-size: 1.5rem; margin-bottom: 6px;">📍</span>
@@ -369,7 +377,7 @@ const MapEngine = {
     }
 
     this.detailMiniMap = L.map(containerId, {
-      center: [lat, lng],
+      center: [latNum, lngNum],
       zoom: 14,
       zoomControl: false,
       attributionControl: false

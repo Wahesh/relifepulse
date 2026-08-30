@@ -42,6 +42,9 @@ define('DB_CHARSET', 'utf8mb4');
 // Admin Passcode for Responder & Coordinator Actions
 define('ADMIN_SECRET_KEY', 'Relief@N3pal');
 
+// Mapbox Vector & Satellite Access Token (Optional)
+define('MAPBOX_ACCESS_TOKEN', getenv('MAPBOX_ACCESS_TOKEN') ?: '');
+
 /**
  * Get Secure PDO Database Connection
  * @return PDO|null

@@ -296,7 +296,9 @@ const NeedDetail = {
 
     // Location & Mini Map
     const precisionBadge = document.getElementById('detailPrecisionBadge');
-    const hasCoords = need.latitude && need.longitude && !isNaN(parseFloat(need.latitude)) && !isNaN(parseFloat(need.longitude));
+    const latParsed = parseFloat(need.latitude);
+    const lngParsed = parseFloat(need.longitude);
+    const hasCoords = need.latitude && need.longitude && !isNaN(latParsed) && !isNaN(lngParsed) && !(latParsed === 0 && lngParsed === 0) && Math.abs(latParsed) > 0.001;
 
     if (!hasCoords) {
       precisionBadge.textContent = '📍 Text Location (Unpinned)';

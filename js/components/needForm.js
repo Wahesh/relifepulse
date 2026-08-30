@@ -298,8 +298,8 @@ const NeedForm = {
     // Optional GPS Lat/Lng (null if user didn't pin)
     const latVal = document.getElementById('formLat').value.trim();
     const lngVal = document.getElementById('formLng').value.trim();
-    const lat = (latVal && !isNaN(parseFloat(latVal))) ? parseFloat(latVal) : null;
-    const lng = (lngVal && !isNaN(parseFloat(lngVal))) ? parseFloat(lngVal) : null;
+    const lat = (latVal && !isNaN(parseFloat(latVal)) && parseFloat(latVal) !== 0) ? parseFloat(latVal) : null;
+    const lng = (lngVal && !isNaN(parseFloat(lngVal)) && parseFloat(lngVal) !== 0) ? parseFloat(lngVal) : null;
 
     const itemRows = this.repeaterContainer.querySelectorAll('.repeater-row');
     const items = [];

@@ -172,16 +172,11 @@ const App = {
       });
     }
 
-    // Configure Mapbox Key Trigger (Strict Admin Only)
+    // Configure Mapbox Key Trigger
     const btnConfigureMapbox = document.getElementById('btnConfigureMapbox');
     if (btnConfigureMapbox) {
       btnConfigureMapbox.addEventListener('click', () => {
         if (dataDropdown) dataDropdown.classList.add('hidden');
-        if (!this.isAdminMode) {
-          Toast.error('Coordinator authentication required to configure Mapbox credentials.');
-          this.openLoginModal();
-          return;
-        }
         this.promptMapboxKey();
       });
     }
@@ -267,16 +262,10 @@ const App = {
   },
 
   promptMapboxKey() {
-    if (!this.isAdminMode) {
-      Toast.error('Coordinator authorization required.');
-      this.openLoginModal();
-      return;
-    }
-
-    const current = MapEngine.MAPBOX_TOKEN.includes('YOUR_MAPBOX') ? '' : MapEngine.MAPBOX_TOKEN;
+    const current = (MapEngine.MAPBOX_TOKEN && !MapEngine.MAPBOX_TOKEN.includes('YOUR_MAPBOX')) ? MapEngine.MAPBOX_TOKEN : '';
     const token = prompt('Enter your Mapbox Access Token (starts with pk...):', current);
     if (token !== null && token.trim()) {
-      MapEngine.setMapboxToken(token.trim());
+      MapEngine.setMapboxToken(token.trim(), true);
     }
   },
 

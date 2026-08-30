@@ -228,8 +228,12 @@ if ($method === 'POST') {
     $description = cleanStr($input['description'] ?? '', 5000);
     $locationAddress = cleanStr($input['location_address'] ?? '', 500);
     $locationPrecision = cleanStr($input['location_precision'] ?? 'TENTATIVE_500', 30);
-    $latitude = (isset($input['latitude']) && $input['latitude'] !== '' && $input['latitude'] !== null && is_numeric($input['latitude'])) ? (float)$input['latitude'] : null;
-    $longitude = (isset($input['longitude']) && $input['longitude'] !== '' && $input['longitude'] !== null && is_numeric($input['longitude'])) ? (float)$input['longitude'] : null;
+    $latitude = (isset($input['latitude']) && $input['latitude'] !== '' && $input['latitude'] !== null && is_numeric($input['latitude']) && (float)$input['latitude'] != 0) ? (float)$input['latitude'] : null;
+    $longitude = (isset($input['longitude']) && $input['longitude'] !== '' && $input['longitude'] !== null && is_numeric($input['longitude']) && (float)$input['longitude'] != 0) ? (float)$input['longitude'] : null;
+    if ($latitude === null || $longitude === null) {
+        $latitude = null;
+        $longitude = null;
+    }
     $peopleCount = max(1, (int)($input['people_count'] ?? 1));
     $vulnerableGroups = cleanStr($input['vulnerable_groups'] ?? '', 255);
     $coverImage = cleanStr($input['cover_image'] ?? '', 500);

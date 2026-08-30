@@ -133,17 +133,20 @@ const EditNeedModal = {
     const lngInput = document.getElementById('editFormLng');
     const coordsDisplay = document.getElementById('editFormCoordsDisplay');
 
-    const hasCoords = need.latitude && need.longitude && !isNaN(parseFloat(need.latitude)) && !isNaN(parseFloat(need.longitude));
+    const latParsed = parseFloat(need.latitude);
+    const lngParsed = parseFloat(need.longitude);
+    const hasCoords = need.latitude && need.longitude && !isNaN(latParsed) && !isNaN(lngParsed) && !(latParsed === 0 && lngParsed === 0) && Math.abs(latParsed) > 0.001;
+
     if (hasCoords) {
-      const latVal = parseFloat(need.latitude).toFixed(5);
-      const lngVal = parseFloat(need.longitude).toFixed(5);
+      const latVal = latParsed.toFixed(5);
+      const lngVal = lngParsed.toFixed(5);
       latInput.value = latVal;
       lngInput.value = lngVal;
       coordsDisplay.value = `${latVal}, ${lngVal}`;
     } else {
       latInput.value = '';
       lngInput.value = '';
-      coordsDisplay.value = 'Unpinned (Bidur Municipality Area)';
+      coordsDisplay.value = 'Unpinned (Text Location Only)';
     }
 
     // Cover Image
@@ -289,8 +292,8 @@ const EditNeedModal = {
     try {
       const latVal = document.getElementById('editFormLat').value.trim();
       const lngVal = document.getElementById('editFormLng').value.trim();
-      const lat = (latVal !== '' && !isNaN(parseFloat(latVal))) ? parseFloat(latVal) : null;
-      const lng = (lngVal !== '' && !isNaN(parseFloat(lngVal))) ? parseFloat(lngVal) : null;
+      const lat = (latVal !== '' && !isNaN(parseFloat(latVal)) && parseFloat(latVal) !== 0) ? parseFloat(latVal) : null;
+      const lng = (lngVal !== '' && !isNaN(parseFloat(lngVal)) && parseFloat(lngVal) !== 0) ? parseFloat(lngVal) : null;
 
       // Collect item rows
       const items = [];
