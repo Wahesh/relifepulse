@@ -1,8 +1,10 @@
 <?php
 /**
  * ReliefPulse - Crisis Need Assessment & Logistics Platform
- * Enterprise Database Configuration & Security Middleware
+ * Enterprise Database Configuration & Security Middleware (Sample Template)
  * Production-ready for standard cPanel, Apache, LiteSpeed, NGINX on Port 80 / 443.
+ * 
+ * Copy this file to 'config.php' and set your database credentials.
  */
 
 // Error logging configuration: log to server, suppress display in responses
@@ -32,9 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // -------------------------------------------------------------
 define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
 define('DB_PORT', getenv('DB_PORT') ?: '3306');
-define('DB_NAME', getenv('DB_NAME') ?: 'need_assessment_db');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+define('DB_NAME', getenv('DB_NAME') ?: 'cpanel_relief_db');
+define('DB_USER', getenv('DB_USER') ?: 'cpanel_relief_user');
+define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'YourStrongPasswordHere');
 define('DB_CHARSET', 'utf8mb4');
 
 // Admin Passcode for Responder & Coordinator Actions

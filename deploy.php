@@ -251,6 +251,11 @@ function copyFilesRecursive($src, $dst) {
             continue;
         }
 
+        // NEVER overwrite server's api/config.php database credentials
+        if ($file === 'config.php' && file_exists($dstFile)) {
+            continue;
+        }
+
         // Do not wipe out uploaded user photos
         if ($file === 'uploads' && is_dir($dstFile)) {
             continue;

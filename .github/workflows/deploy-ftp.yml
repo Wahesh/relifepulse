@@ -36,6 +36,7 @@ jobs:
       - name: Pre-deployment Syntax Validation
         run: |
           echo "Verifying PHP scripts before deployment..."
+          [ ! -f "api/config.php" ] && cp api/config.sample.php api/config.php || true
           find api/ -name "*.php" -exec php -l {} \;
           php -l install.php
 
@@ -63,3 +64,6 @@ jobs:
             .gitignore
             *.tmp
             *.log
+            api/config.php
+            **/api/config.php
+

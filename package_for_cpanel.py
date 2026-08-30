@@ -63,7 +63,7 @@ def package_project():
                     for file in files:
                         full_path = os.path.join(root, file)
                         rel_path = os.path.relpath(full_path, root_dir)
-                        if '.git' in rel_path or '__pycache__' in rel_path or rel_path.endswith('.tmp'):
+                        if '.git' in rel_path or '__pycache__' in rel_path or rel_path.endswith('.tmp') or rel_path in ['api/config.php', 'api\\config.php']:
                             continue
                         zipf.write(full_path, arcname=rel_path)
                         print(f"  + Added: {rel_path}")

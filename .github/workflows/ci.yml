@@ -29,6 +29,7 @@ jobs:
       - name: Lint PHP Files
         run: |
           echo "=== Running PHP Linting across api/ and install.php ==="
+          [ ! -f "api/config.php" ] && cp api/config.sample.php api/config.php || true
           find api/ -name "*.php" -exec php -l {} \;
           php -l install.php
 
